@@ -29,8 +29,9 @@ function patchedIndex() {
   html = html.replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link href="fonts.css" rel="stylesheet">');
   html = html.replace(/<link rel="preconnect"[^>]*>/g, "");
   html = html.replace(/<head>/i, '<head>\n<script src="app-bridge.js"></script>');
+  html = html.replace(/<\/head>/i, '<link href="escritorio.css" rel="stylesheet">\n</head>');
   const i = html.lastIndexOf("</body>");
-  return html.slice(0, i) + '<script src="app-overrides.js"></script>\n' + html.slice(i);
+  return html.slice(0, i) + '<script src="escritorio.js"></script>\n<script src="app-overrides.js"></script>\n' + html.slice(i);
 }
 const MIME = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", woff2: "font/woff2", png: "image/png", json: "application/json" };
 
@@ -48,16 +49,68 @@ function createWindow() {
   win.loadURL("eucl://app/index.html");
 }
 
+// ── menús: Audio / MIDI / Presets / Ver, construidos con el estado que manda la web ──
+let ui = null;   // último estado de la web (puertos, salida de audio, clock, vista…)
+const cmd = (c, v) => () => win && win.webContents.send("menu-cmd", { cmd: c, v });
+const short = (n) => (n.length > 48 ? n.slice(0, 46) + "…" : n);
+function portMenu(list, cur, c, none) {
+  const items = [{ label: none, type: "radio", checked: !cur, click: cmd(c, "") }];
+  (list || []).forEach((n) => items.push({ label: short(n), type: "radio", checked: n === cur, click: cmd(c, n) }));
+  return items;
+}
 function buildMenu() {
+  const s = ui || { sinks: [], outs: [], ins: [], clk: "int", desk: true, fit: true, dock: false, buffer: 0, rate: 0, sink: "" };
+  const bufs = [[0, "Auto (bajo)"], [128, "128 muestras"], [256, "256 muestras"], [512, "512 muestras"], [1024, "1024 muestras"], [2048, "2048 muestras"]];
+  const rates = [[0, "Auto (la del dispositivo)"], [44100, "44,1 kHz"], [48000, "48 kHz"], [96000, "96 kHz"]];
+  const clkIns = [...new Set([...(s.ins || []), ...(s.clkPort ? [s.clkPort] : [])])];
   const tpl = [
     { label: "EUCL", submenu: [
       { label: `EUCL · app v${APP_VERSION} · web ${webVersion}`, enabled: false },
       { type: "separator" },
-      { label: "Ajustes de audio y MIDI…", accelerator: "CmdOrCtrl+,", click: () => win && win.webContents.send("open-settings") },
+      { label: "Ajustes…", accelerator: "CmdOrCtrl+,", click: cmd("settings") },
       { type: "separator" }, { role: "hide", label: "Ocultar EUCL" }, { role: "hideOthers", label: "Ocultar otros" }, { type: "separator" },
       { role: "quit", label: "Salir de EUCL" } ] },
     { label: "Edición", submenu: [{ role: "undo", label: "Deshacer" }, { role: "redo", label: "Rehacer" }, { type: "separator" }, { role: "cut", label: "Cortar" }, { role: "copy", label: "Copiar" }, { role: "paste", label: "Pegar" }, { role: "selectAll", label: "Seleccionar todo" }] },
-    { label: "Ver", submenu: [{ role: "reload", label: "Recargar" }, { role: "toggleDevTools", label: "Herramientas de desarrollo" }, { type: "separator" }, { role: "resetZoom", label: "Tamaño real" }, { role: "zoomIn", label: "Ampliar" }, { role: "zoomOut", label: "Reducir" }, { type: "separator" }, { role: "togglefullscreen", label: "Pantalla completa" }] },
+    { label: "Presets", submenu: [
+      { label: "Guardar como nuevo", accelerator: "CmdOrCtrl+S", click: cmd("presetSave") },
+      { label: "Actualizar el activo", accelerator: "CmdOrCtrl+Shift+S", click: cmd("presetUpdate") },
+      { label: "Lista de presets", accelerator: "CmdOrCtrl+L", click: cmd("presetList") },
+      { type: "separator" },
+      { label: "Exportar a archivo…", accelerator: "CmdOrCtrl+E", click: cmd("presetExport") },
+      { label: "Importar archivo…", accelerator: "CmdOrCtrl+O", click: cmd("presetImport") } ] },
+    { label: "Audio", submenu: [
+      { label: "Salida", submenu: [{ label: "Salida del sistema", type: "radio", checked: !s.sink, click: cmd("sink", "") },
+        ...(s.sinks || []).map((d) => ({ label: short(d.label), type: "radio", checked: d.id === s.sink, click: cmd("sink", d.id) }))] },
+      { label: "Buffer", submenu: bufs.map(([v, l]) => ({ label: l, type: "radio", checked: (s.buffer || 0) === v, click: cmd("buffer", v) })) },
+      { label: "Frecuencia", submenu: rates.map(([v, l]) => ({ label: l, type: "radio", checked: (s.rate || 0) === v, click: cmd("rate", v) })) },
+      { type: "separator" },
+      { label: "Ajustes de audio…", click: cmd("settings", "audio") } ] },
+    { label: "MIDI", submenu: [
+      { label: "MIDI OUT", submenu: portMenu(s.outs, s.out, "out", "Ninguna") },
+      { label: "CTRL IN", submenu: portMenu(s.ins, s.ctrlIn, "ctrlIn", "Ninguna") },
+      { label: "MOD IN", submenu: portMenu(s.ins, s.modIn, "modIn", "Ninguna") },
+      { type: "separator" },
+      { label: "Clock interno", type: "radio", checked: s.clk !== "ext", click: cmd("clk", "int") },
+      { label: "Clock externo", type: "radio", checked: s.clk === "ext", click: cmd("clk", "ext") },
+      { label: "Cambiar interno / externo", accelerator: "CmdOrCtrl+K", click: cmd("clk", s.clk === "ext" ? "int" : "ext") },
+      { label: "Entrada de clock", submenu: portMenu(clkIns, s.clkPort, "clkPort", "La misma que CTRL IN") },
+      { label: "Enviar clock por MIDI OUT", type: "checkbox", checked: !!s.clkOut, click: (it) => cmd("clkOut", it.checked)() },
+      { type: "separator" },
+      { label: "Buscar dispositivos", click: cmd("scan") },
+      { label: "Ajustes de MIDI…", click: cmd("settings", "midi") },
+      { label: "Ajustes de clock…", click: cmd("settings", "clock") } ] },
+    { label: "Ver", submenu: [
+      { label: "Vista escritorio", type: "checkbox", checked: !!s.desk, accelerator: "CmdOrCtrl+1", click: (it) => cmd("view", { k: "desk", v: it.checked })() },
+      { label: "Ajustar a la ventana", type: "checkbox", checked: !!s.fit, enabled: !!s.desk, accelerator: "CmdOrCtrl+0", click: (it) => cmd("view", { k: "fit", v: it.checked })() },
+      { label: "Matriz MOD abajo", type: "checkbox", checked: !!s.dock, enabled: !!s.desk, accelerator: "CmdOrCtrl+Shift+M", click: (it) => cmd("view", { k: "dock", v: it.checked })() },
+      { type: "separator" },
+      { label: "Pistas", type: "radio", checked: s.tab !== "tabFx", enabled: !(s.desk && s.dock), accelerator: "CmdOrCtrl+2", click: cmd("tab", "tabTracks") },
+      { label: "MOD", type: "radio", checked: s.tab === "tabFx", enabled: !(s.desk && s.dock), accelerator: "CmdOrCtrl+3", click: cmd("tab", "tabFx") },
+      { type: "separator" },
+      { role: "zoomIn", label: "Ampliar" }, { role: "zoomOut", label: "Reducir" }, { role: "resetZoom", label: "Tamaño real" },
+      { type: "separator" },
+      { role: "togglefullscreen", label: "Pantalla completa" },
+      { role: "reload", label: "Recargar" }, { role: "toggleDevTools", label: "Herramientas de desarrollo" } ] },
     { role: "windowMenu", label: "Ventana" },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(tpl));
@@ -130,6 +183,7 @@ app.whenReady().then(() => {
   ipcMain.on("midi-in-wanted", (_e, on, port) => { if (!port) inWanted = !!on; else if (ports.inputs.includes(port)) setHwIn(port, !!on); });
   ipcMain.handle("midi-ports", () => ports);
   ipcMain.on("reload", () => win && win.webContents.reloadIgnoringCache());
+  ipcMain.on("menu-state", (_e, st) => { if (st && typeof st === "object") { ui = st; buildMenu(); } });
   ipcMain.handle("info", () => ({ version: APP_VERSION, web: webVersion, electron: process.versions.electron, chrome: process.versions.chrome }));
 
   startVirtualMidi();

@@ -12,11 +12,21 @@ module.exports = (win, app) => {
       await ev(`document.getElementById('selOut').value='eucl-virtual-out';selectOut();document.getElementById('btnClkOut').click();document.getElementById('btnPlay').click();`);
       await sleep(4000);
       console.log("tocando", JSON.stringify(await ev(`({sc:!!(fxBus&&fxBus.comp),knobs:KNOBS.length,playing:S.playing,idx:TRACKS.map(t=>t.activeIdx),sr:__euclCtx&&__euclCtx.sampleRate,base:__euclCtx&&__euclCtx.baseLatency,state:__euclCtx&&__euclCtx.state,mem:localStorage.getItem('eucl.app.port.selOut')})`)));
-      await ev(`EUCLAPP && document.querySelector('.btn[title^="Ajustes"]').click()`);
+      await ev(`EUCLAPP && document.querySelector('.btn[title^="Audio, MIDI"]').click()`);
       await sleep(1200);
       const img = await wc.capturePage();
       require("fs").writeFileSync(process.env.EUCL_SELFTEST_SHOT || "/tmp/eucl-selftest.png", img.toPNG());
       console.log("ajustes", JSON.stringify(await ev(`({abierto:document.getElementById('euclSet').classList.contains('on'),sinks:[...document.getElementById('esSink').options].map(o=>o.text),audio:document.getElementById('esAudio').innerText,midi:document.getElementById('esMidi').innerText})`)));
+      // v0.3: vista escritorio, menús y clock externo desde el menú
+      console.log("vista", JSON.stringify(await ev(`({...EUCLDESK.state(),...EUCLDESK.measure()})`)));
+      const { Menu } = require("electron");
+      const top = Menu.getApplicationMenu().items.map((m) => m.label);
+      console.log("menus", JSON.stringify(top));
+      const midi = Menu.getApplicationMenu().items.find((m) => m.label === "MIDI").submenu;
+      midi.items.find((i) => i.label === "Clock externo").click();
+      await sleep(1200);
+      console.log("clock", JSON.stringify(await ev(`({ext:S.extClk,mode:document.getElementById('clkMode').value,stat:document.getElementById('euCk').textContent})`)));
+      console.log("menu clock marcado", Menu.getApplicationMenu().items.find((m) => m.label === "MIDI").submenu.items.find((i) => i.label === "Clock externo").checked);
     } catch (e) { console.log("ERROR", e); }
     app.quit();
   });
