@@ -18,6 +18,11 @@ module.exports = (win, app) => {
       require("fs").writeFileSync(process.env.EUCL_SELFTEST_SHOT || "/tmp/eucl-selftest.png", img.toPNG());
       console.log("ajustes", JSON.stringify(await ev(`({abierto:document.getElementById('euclSet').classList.contains('on'),sinks:[...document.getElementById('esSink').options].map(o=>o.text),audio:document.getElementById('esAudio').innerText,midi:document.getElementById('esMidi').innerText})`)));
       // v0.3: vista escritorio, menús y clock externo desde el menú
+      // cambiar la ventana tocando: el hilo de la web no debe bloquearse más que el lookahead (120 ms)
+      await ev(`(window.__gap=0,window.__lt=performance.now(),window.__gi=setInterval(()=>{const n=performance.now();__gap=Math.max(__gap,n-__lt);__lt=n},5),1)`);
+      for (const [w, h] of [[1300, 820], [1500, 950], [1100, 720], [1440, 900]]) { win.setSize(w, h); await sleep(350); }
+      await sleep(800);
+      console.log("redimensionar", JSON.stringify(await ev(`(clearInterval(__gi),{maxGapMs:Math.round(__gap),z:EUCLDESK.state().z})`)));
       console.log("vista", JSON.stringify(await ev(`({...EUCLDESK.state(),...EUCLDESK.measure()})`)));
       const { Menu } = require("electron");
       const top = Menu.getApplicationMenu().items.map((m) => m.label);

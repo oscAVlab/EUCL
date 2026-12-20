@@ -69,16 +69,15 @@ html.eu-desk.eu-fitted #tabTracks{overflow:hidden;}
 .eu-desk .tr-mix-in{max-width:310px;gap:3px 8px;}
 .eu-desk .side-bus{flex-basis:276px;width:276px;padding:6px 14px 6px 0!important;}
 .eu-desk .side-bus .rack-sec{padding:5px 8px 6px;}
-.eu-desk .side-bus{display:flex!important;flex-direction:column;}
-.eu-desk .side-bus #fxPanel{height:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
-.eu-desk .side-bus .busrack{flex:1 1 auto;height:auto;}
-.eu-desk .tracks-split{min-height:100%;}
-.eu-desk .tracks{min-height:0;}
 
 @media (min-width:1900px){.eu-desk .tr-mix-in{max-width:440px;}}
 
-/* medición del alto natural (sin estirar) para calcular la escala */
-.eu-measure .tracks{min-height:0!important;}
-.eu-measure .tracks .track{flex:0 0 auto!important;}
-.eu-measure .tracks-split{min-height:0!important;align-items:flex-start!important;}
-.eu-measure .side-bus #fxPanel,.eu-measure .side-bus .busrack{height:auto!important;}
+/* sin estirar: el alto es el del contenido (una sola lectura para calcular la escala) */
+.eu-desk .tracks{min-height:0!important;}
+.eu-desk .tracks .track{flex:0 0 auto!important;}
+.eu-desk .tracks-split{min-height:0!important;align-items:flex-start!important;}
+.eu-desk .side-bus #fxPanel,.eu-desk .side-bus .busrack{height:auto!important;}
+.eu-desk .side-bus .busrack{justify-content:flex-start!important;}
+
+/* la matriz MOD no se encoge con la escala de las pistas: tamaño legible siempre */
+.eu-desk #tabFx{zoom:calc(1.15 / var(--eu-z,1));}

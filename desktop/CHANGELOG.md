@@ -1,5 +1,11 @@
 # EUCL app — cambios
 
+## v0.3.1 — 2026-12-21
+- Sin salto de audio al cambiar el tamaño de la ventana: la escala se calcula al soltar la ventana, en pasos cortos (el
+  secuenciador sigue entre paso y paso; antes recalculaba la página entera varias veces seguidas y se comía notas) y ya no
+  se comprueba cada 2 s (ahora solo cuando el contenido cambia de alto).
+- MOD con texto legible: la matriz no se encoge con la escala de las pistas (siempre a 115 %).
+
 ## v0.3 — 2026-12-20
 - **Vista escritorio** (Ver → Vista escritorio, ⌘1; activada por defecto): las 4 pistas + retornos, comp bus y master a la vez, sin scroll.
   Cabecera más baja, presets en la fila de pestañas, MIDI en el menú. **Ajustar a la ventana** (⌘0): la escala se calcula sola
