@@ -1,0 +1,83 @@
+/* EUCL desktop (osc[AV]lab) — VISTA ESCRITORIO
+   Todo a la vista: cabecera compacta, presets en la barra de pestañas, MIDI en el menú,
+   las 4 pistas + retornos/comp/master sin scroll y escala automática al tamaño de la ventana.
+   Se activa con la clase .eu-desk en <html> (menú Ver → Vista escritorio). */
+
+html.eu-desk{zoom:var(--eu-z,1);}
+html.eu-desk body{height:calc(100vh / var(--eu-z,1));min-height:0;overflow:hidden;display:flex;flex-direction:column;}
+
+/* cabecera: una sola línea, más baja */
+.eu-desk .hdr{padding:7px 16px 6px;gap:12px;flex-wrap:nowrap;}
+.eu-desk .brand-logo{height:22px;}
+.eu-desk .brand-app span:not(.ver){display:none;}
+.eu-desk .hdr-mid{flex-wrap:nowrap;gap:10px;}
+.eu-desk .footer{display:none;}
+
+/* presets y pestañas comparten fila */
+.eu-desk .app{flex:1;min-height:0;display:flex;flex-direction:column;max-width:none;}
+.eu-desk .pre-main{padding:0;flex-shrink:0;}
+.eu-desk .pre-main .preset-list-wrap{top:0;left:16px;right:16px;}
+.eu-desk .tabbar{padding:0 12px 0 16px;gap:4px;flex-wrap:nowrap;min-height:38px;}
+.eu-desk .tab{padding:9px 12px 7px;}
+.eu-desk .tab span{display:none;}
+.eu-desk .tabbar .presets-bar{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:nowrap;gap:7px;
+  border:none;border-left:1px solid var(--border);background:none;margin:0 0 0 10px;padding:4px 0 4px 12px;overflow:hidden;}
+.eu-desk .tabbar .presets-bar .btn{padding:4px 9px;font-size:10px;white-space:nowrap;flex-shrink:0;}
+.eu-desk .tabbar .presets-bar>*{flex-shrink:0;}
+.eu-desk .tabbar .presets-bar .ld-mx,.eu-desk .tabbar .presets-bar .glob-lbl{white-space:nowrap;}
+.eu-desk .tabbar .presets-bar .seg-b{padding:4px 7px;}
+.eu-desk .tabbar .presets-bar .preset-in{width:120px;min-width:60px;flex-shrink:1!important;}
+.eu-desk .tabbar .presets-bar .active-name,.eu-desk .tabbar .presets-bar .pst{flex-shrink:1!important;}
+.eu-desk .tabbar .presets-bar>.glob-lbl:first-child{display:none;}
+.eu-desk .tabbar .presets-bar .sep{height:18px;}
+.eu-desk .tabbar .presets-bar .active-name{min-width:0;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.eu-desk .tabbar .presets-bar .pst{max-width:150px;}
+.eu-desk .tabbar .presets-bar .cloud{flex-shrink:0;}
+.eu-desk .tabbar .presets-bar .cloud .btn{padding:3px 8px;}
+
+/* estado MIDI/clock compacto (los selectores viven en Ajustes → MIDI y en el menú MIDI) */
+.eu-desk .tab-midi{display:none!important;}
+.eu-stat{display:flex;align-items:center;gap:7px;margin-left:10px;padding:3px 9px;border:1px solid var(--border2);background:var(--bg3);
+  font:10px var(--mono);color:var(--text-dim);cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.eu-stat:hover{border-color:var(--turq-deep);color:var(--text-mid);}
+.eu-stat b{font-family:var(--cond);font-weight:600;letter-spacing:.14em;color:var(--text-mid);}
+.eu-stat .ck{color:var(--turq);}
+.eu-stat .ck.ext{color:var(--amber);}
+.eu-stat .ck.lost{color:var(--red);}
+.eu-stat i{display:inline-block;width:1px;height:12px;background:var(--border2);}
+
+/* páginas: pistas a toda altura; MOD abajo opcional */
+.eu-desk .tabpage.on{flex:1;min-height:0;overflow:auto;}
+.eu-desk.eu-dock #tabTracks{display:block;flex:1 1 auto;min-height:0;overflow:auto;}
+.eu-desk.eu-dock #tabFx{display:block;flex:0 0 auto;max-height:36%;overflow:auto;border-top:2px solid var(--turq-deep);background:var(--bg2);}
+.eu-desk.eu-dock .tab{display:none;}
+.eu-desk.eu-dock .tabbar .presets-bar{margin-left:0;border-left:none;padding-left:0;}
+.eu-desk.eu-dock #tabFx .main{padding:6px 16px;}
+
+html.eu-desk.eu-fitted #tabTracks{overflow:hidden;}
+
+/* pistas más densas: identidad estrecha, el instrumento gana ancho */
+.eu-desk .tracks{gap:5px;padding-top:6px;padding-bottom:6px;}
+.eu-desk .tr-row{grid-template-columns:146px auto minmax(0,1fr) auto;}
+.eu-desk .tr-id{grid-template-columns:50px 1fr;gap:3px 6px;padding:6px 7px;}
+.eu-desk .tr-id .ring{width:50px;max-width:50px;}
+.eu-desk .tr-id .t-midi input{font-size:10px;padding:2px 1px;}
+.eu-desk .tr-id .t-midi{grid-template-columns:repeat(3,1fr);gap:2px;}
+.eu-desk .tr-id .t-midi input{width:100%;min-width:0;}
+.eu-desk .tr-sec{padding:5px 9px 6px;}
+.eu-desk .tr-h{margin-bottom:2px;}
+.eu-desk .tr-mix-in{max-width:310px;gap:3px 8px;}
+.eu-desk .side-bus{flex-basis:276px;width:276px;padding:6px 14px 6px 0!important;}
+.eu-desk .side-bus .rack-sec{padding:5px 8px 6px;}
+
+@media (min-width:1900px){.eu-desk .tr-mix-in{max-width:440px;}}
+
+/* sin estirar: el alto es el del contenido (una sola lectura para calcular la escala) */
+.eu-desk .tracks{min-height:0!important;}
+.eu-desk .tracks .track{flex:0 0 auto!important;}
+.eu-desk .tracks-split{min-height:0!important;align-items:flex-start!important;}
+.eu-desk .side-bus #fxPanel,.eu-desk .side-bus .busrack{height:auto!important;}
+.eu-desk .side-bus .busrack{justify-content:flex-start!important;}
+
+/* la matriz MOD no se encoge con la escala de las pistas: tamaño legible siempre */
+.eu-desk #tabFx{zoom:calc(1.15 / var(--eu-z,1));}

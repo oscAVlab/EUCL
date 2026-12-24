@@ -29,6 +29,6 @@ osascript -e 'quit app "EUCL"' 2>/dev/null || true
 sleep 1
 rm -rf "/Applications/EUCL.app"
 ditto "$APP" "/Applications/EUCL.app"
-xattr -cr "/Applications/EUCL.app" 2>/dev/null || true
+xattr -dr com.apple.quarantine "/Applications/EUCL.app" 2>/dev/null || true
 echo "Listo. Abriendo EUCL..."
 open "/Applications/EUCL.app"
