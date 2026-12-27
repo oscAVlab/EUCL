@@ -1,5 +1,5 @@
 #!/bin/zsh
-# EUCL (osc[AV]lab) — app de escritorio con motor Chrome: preparar, empaquetar e instalar en /Applications
+# EUCL (osc[AV]lab) — app de escritorio con motor Chrome: preparar, empaquetar e instalar en /Applications/osc[AV]lab
 # Requisito (una vez): brew install node
 set -e
 cd "$(dirname "$0")/.."
@@ -24,11 +24,14 @@ npx electron-packager . EUCL --platform=darwin --arch=$ARCH --out=dist --overwri
   --ignore='^/dist' --ignore='^/build' --ignore='^/tests' --ignore='^/docs' --ignore='^/mac' --ignore='^/web' --ignore='^/scripts'
 APP="dist/EUCL-darwin-$ARCH/EUCL.app"
 codesign --force --deep -s - "$APP" 2>/dev/null || true
-echo "== instalando en /Applications =="
+DEST="/Applications/osc[AV]lab"
+echo "== instalando en $DEST =="
 osascript -e 'quit app "EUCL"' 2>/dev/null || true
 sleep 1
-rm -rf "/Applications/EUCL.app"
-ditto "$APP" "/Applications/EUCL.app"
-xattr -dr com.apple.quarantine "/Applications/EUCL.app" 2>/dev/null || true
+mkdir -p "$DEST"
+rm -rf "$DEST/EUCL.app"
+ditto "$APP" "$DEST/EUCL.app"
+xattr -dr com.apple.quarantine "$DEST/EUCL.app" 2>/dev/null || true
+rm -rf "/Applications/EUCL.app"   # la copia suelta de antes
 echo "Listo. Abriendo EUCL..."
-open "/Applications/EUCL.app"
+open "$DEST/EUCL.app"

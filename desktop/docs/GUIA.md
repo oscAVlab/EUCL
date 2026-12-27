@@ -7,7 +7,7 @@ brew install node
 cd "$HOME/_LAB/Devices/EUCL/EUCL" && git pull && zsh desktop/mac/Compilar.command
 ```
 
-La primera vez descarga Electron (1-2 min). Queda en **/Applications/EUCL.app** (sustituye la versión anterior) y se abre sola.
+La primera vez descarga Electron (1-2 min). Queda en **/Applications/osc[AV]lab/EUCL.app** (sustituye la versión anterior) y se abre sola.
 
 > Si macOS no deja abrirla: clic derecho sobre EUCL.app → Abrir → Abrir (sólo la primera vez).
 

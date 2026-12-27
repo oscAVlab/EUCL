@@ -15,7 +15,7 @@ Descargar y compilar (tarda 2-4 min la primera vez porque baja JUCE):
 git clone -b claude/project-thread-w0vzcd https://github.com/oscAVlab/EUCL.git "$HOME/_LAB/Devices/EUCL" && zsh "$HOME/_LAB/Devices/EUCL/app/mac/Compilar.command"
 ```
 
-Queda instalada en **/Applications/EUCL.app** y se abre sola.
+Queda instalada en **/Applications/osc[AV]lab/EUCL.app** y se abre sola.
 
 > Si macOS dice que no puede verificar la app: clic derecho sobre EUCL.app → Abrir → Abrir (sólo la primera vez).
 
